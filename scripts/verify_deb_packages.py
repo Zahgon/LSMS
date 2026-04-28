@@ -38,44 +38,13 @@ except:
 
 
 def _process_whitelist(changed_files: List[str]) -> List[str]:
-    if not FILE_WHITELIST:
-        return changed_files
-
-    new_changed_files = []
-    for changed_file in changed_files:
-        if changed_file in FILE_WHITELIST:
-            continue
-        new_changed_files.append(changed_file)
-
-    return new_changed_files
+    pass
 
 
 def verify_deb_packages():
 
     # Decide where to output results.
-    print_output = False
-    if ALERTR_FIFO is None and FROM_ADDR is None and TO_ADDR is None:
-        print_output = True
-
-    if not ACTIVATED:
-        if print_output:
-            print("Module deactivated.")
-        return
-
-    fd = os.popen("%s -c 2> /dev/null" % DEBSUMS_EXE)
-    output_raw = fd.read().strip()
-    fd.close()
-
-    if output_raw != "":
-        changed_files = output_raw.split("\n")
-
-        changed_files = _process_whitelist(changed_files)
-
-        if changed_files:
-            message = "Changed deb package files found.\n\n"
-            message += "\n".join(["File: %s" % x for x in changed_files])
-
-            output_finding(__file__, message)
+    pass
 
 
 if __name__ == '__main__':

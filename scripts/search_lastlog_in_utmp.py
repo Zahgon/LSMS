@@ -62,93 +62,14 @@ def _check_lastlog_in_umtp(lastlog_data: List[LastlogEntry], utmp_data: List[Utm
     :param utmp_data: List of UtmpEntry objects to check against
     :return: List of LastlogEntry objects that are missing in the utmp data
     """
-    result = []
-    for lastlog_entry in lastlog_data:
-        if not any(map(lambda x: x.ut_user == lastlog_entry.name
-                                 # The timestamp in lastlog does only have a second precision, while the
-                                 # one in utmp has microsecond precision
-                                 and x.ut_time.year == lastlog_entry.latest_time.year
-                                 and x.ut_time.month == lastlog_entry.latest_time.month
-                                 and x.ut_time.day == lastlog_entry.latest_time.day
-                                 and x.ut_time.hour == lastlog_entry.latest_time.hour
-                                 and x.ut_time.minute == lastlog_entry.latest_time.minute
-                                 and x.ut_time.second == lastlog_entry.latest_time.second,
-                       utmp_data)):
-            result.append(lastlog_entry)
-
-    return result
+    pass
 
 
 def search_lastlog_in_utmp():
     """
     Starts the search if lastlog entries are present in utmp files.
     """
-    # Decide where to output results.
-    print_output = False
-    if ALERTR_FIFO is None and FROM_ADDR is None and TO_ADDR is None:
-        print_output = True
-
-    if not ACTIVATED:
-        if print_output:
-            print("Module deactivated.")
-        return
-
-    # Load last results if monitoring mode is active
-    last_missing_entries = []   # type: List[LastlogEntry]
-    if MONITORING_MODE:
-        try:
-            stored_data = load_state(STATE_DIR)
-            if "missing_entries" in stored_data.keys():
-                last_missing_entries = list(map(lambda x: LastlogEntry.from_dict(x), stored_data["missing_entries"]))
-
-        except Exception as e:
-            output_error(__file__, str(e))
-            return
-
-    lastlog_data = []
-    try:
-        lastlog_data = parse_lastlog_file(LASTLOG_FILE_LOCATION, PASSWD_FILE_LOCATION)
-    except Exception as e:
-        output_error(__file__, str(e))
-        return
-
-    utmp_data = []
-    for utmp_file in UTMP_FILE_LOCATIONS:
-        if not os.path.isfile(utmp_file):
-            continue
-
-        try:
-            utmp_data.extend(parse_utmp_file(utmp_file))
-        except Exception as e:
-            output_error(__file__, str(e))
-            continue
-
-    missing_entries = _check_lastlog_in_umtp(lastlog_data, utmp_data)
-
-    # Check if a new detection has occurred
-    # (in non-monitoring mode this will always yield new detections)
-    has_new_detections = False
-
-    for missing_entry in missing_entries:
-        if missing_entry not in last_missing_entries:
-            has_new_detections = True
-            break
-
-    # Only output findings if we have a new detection
-    if has_new_detections and missing_entries:
-        message = "%d missing entry (or entries) in %s found:\n\n" % (len(missing_entries), LASTLOG_FILE_LOCATION)
-        for missing_entry in missing_entries:
-            message += "\nMissing entry: %s" % missing_entry
-
-        output_finding(__file__, message)
-
-    # Store results if monitoring mode is active
-    if MONITORING_MODE:
-        try:
-            store_state(STATE_DIR, {"missing_entries": list(map(lambda x: x.to_dict(), missing_entries))})
-
-        except Exception as e:
-            output_error(__file__, str(e))
+    pass
 
 
 if __name__ == '__main__':

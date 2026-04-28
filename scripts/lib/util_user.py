@@ -24,32 +24,13 @@ class SystemUser:
         self._shell = shell
 
     def __eq__(self, other):
-        return (hasattr(other, "name")
-                and self.name == other.name
-                and hasattr(other, "password")
-                and self.password == other.password
-                and hasattr(other, "uid")
-                and self.uid == other.uid
-                and hasattr(other, "gid")
-                and self.gid == other.gid
-                and hasattr(other, "info")
-                and self.info == other.info
-                and hasattr(other, "home")
-                and self.home == other.home
-                and hasattr(other, "shell")
-                and self.shell == other.shell)
+        pass
 
     def __hash__(self):
-        return hash((self.name, self.password, self.uid, self.gid, self.info, self.home, self.shell))
+        pass
 
     def __str__(self):
-        return "%s:%s:%d:%d:%s:%s:%s" % (self._name,
-                                         self._password,
-                                         self._uid,
-                                         self._gid,
-                                         self._info,
-                                         self._home,
-                                         self._shell)
+        pass
 
     @staticmethod
     def from_passwd_line(passwd_line: str):
@@ -66,31 +47,31 @@ class SystemUser:
 
     @property
     def name(self) -> str:
-        return self._name
+        pass
 
     @property
     def password(self) -> str:
-        return self._password
+        pass
 
     @property
     def uid(self) -> int:
-        return self._uid
+        pass
 
     @property
     def gid(self) -> int:
-        return self._gid
+        pass
 
     @property
     def info(self) -> str:
-        return self._info
+        pass
 
     @property
     def home(self) -> str:
-        return self._home
+        pass
 
     @property
     def shell(self) -> str:
-        return self._shell
+        pass
 
 def get_system_users(passwd_file: str = "/etc/passwd") -> List[SystemUser]:
     """

@@ -80,137 +80,28 @@ def _check_utmp_data(utmp_data: List[UtmpEntry], utmp_file: str) -> Dict[UtmpEnt
     """
     Checks utmp data for suspicious entries.
     """
-    detections = {}
-    prev_entry = None
-    for entry in utmp_data:
-        entry_detections = []
-        result = _check_utmp_type(entry)
-        if result != UtmpDetection.Clean:
-            entry_detections.append(result)
-
-        result = _check_utmp_timestamp(prev_entry, entry, utmp_file)
-        if result != UtmpDetection.Clean:
-            entry_detections.append(result)
-
-        if entry_detections:
-            detections[entry] = entry_detections
-        prev_entry = entry
-
-    return detections
+    pass
 
 
 def _check_utmp_type(entry: UtmpEntry) -> UtmpDetection:
     """
     Checks the type value of the utmp entry for sanity.
     """
-    # Only valid values are 1-9 according to utmp(5)
-    if 0 < entry.ut_type <= 9:
-        return UtmpDetection.Clean
-    return UtmpDetection.TypeError
+    pass
 
 
 def _check_utmp_timestamp(prev: Optional[UtmpEntry], curr: UtmpEntry, utmp_file: str) -> UtmpDetection:
     """
     Checks the timestamp value of the utmp entry for sanity.
     """
-    if curr.ut_time.year == 1970 and curr.ut_time.month == 1 and curr.ut_time.day == 1:
-        return UtmpDetection.TimeZero
-
-    if curr.ut_time.replace(tzinfo=None) < UTMP_OLDEST_ENTRY:
-        return UtmpDetection.TimeTooOld
-
-    # Ignore /var/run/utmp in the time inconsistency check because entries are not in chronological order in this file
-    if prev is not None and not os.path.basename(utmp_file).endswith("utmp") and curr.ut_time < prev.ut_time:
-        # If the current entry is younger than the previous one, check the difference between both
-        # (since usually the difference is only a few microseconds in normal circumstances).
-        # To be on the safe side we allow a few seconds difference.
-        # Furthermore, type 2 (BOOT_TIME) in Microsoft WSL has sometimes greater differences.
-        difference_in_seconds = (prev.ut_time - curr.ut_time).total_seconds()
-        if ((prev.ut_type != 2 and difference_in_seconds > 5)
-            or (prev.ut_type == 2 and difference_in_seconds > 120)):
-                return UtmpDetection.TimeInconsistency
-
-    return UtmpDetection.Clean
+    pass
 
 
 def search_utmp_tampering():
     """
     Starts the search for utmp tampering indicators in all configured files.
     """
-    # Decide where to output results.
-    print_output = False
-    if ALERTR_FIFO is None and FROM_ADDR is None and TO_ADDR is None:
-        print_output = True
-
-    if not ACTIVATED:
-        if print_output:
-            print("Module deactivated.")
-        return
-
-    # Load last results if monitoring mode is active
-    last_results = {}   # type: Dict[str, Dict[UtmpEntry, List[UtmpDetection]]]
-    if MONITORING_MODE:
-        try:
-            stored_data = load_state(STATE_DIR)
-            if "detections" in stored_data.keys():
-                for utmp_file, stored_detections in stored_data["detections"].items():
-                    last_results[utmp_file] = {}
-                    for k, v in stored_detections.items():
-                        last_results[utmp_file][UtmpEntry(k)] = cast(List[UtmpDetection], list(map(lambda x: UtmpDetection[x], v)))
-
-        except Exception as e:
-            output_error(__file__, str(e))
-            return
-
-    new_results = {}  # type: Dict[str, Dict[UtmpEntry, List[UtmpDetection]]]
-    for utmp_file in UTMP_FILE_LOCATIONS:
-        if not os.path.isfile(utmp_file):
-            continue
-
-        utmp_data = []
-        try:
-            utmp_data = parse_utmp_file(utmp_file)
-        except Exception as e:
-            output_error(__file__, str(e))
-            continue
-
-        detections = _check_utmp_data(utmp_data, utmp_file)
-
-        # Check if a new detection has occurred
-        # (in non-monitoring mode this will always yield new detections)
-        has_new_detections = False
-        if utmp_file not in last_results:
-            has_new_detections = True
-        else:
-            for k, v in detections.items():
-                if k in last_results[utmp_file] and last_results[utmp_file][k] == v:
-                    continue
-                has_new_detections = True
-
-        # Only output findings if we have a new detection
-        if has_new_detections and detections:
-            message = "%d suspicious entry (or entries) in %s found:\n\n" % (len(detections), utmp_file)
-            for k, v in detections.items():
-                message += "\nLine: %s" % k.line
-                message += "\nDetections: %s\n" % ", ".join(map(lambda x: x.name, v))
-
-            output_finding(__file__, message)
-
-        new_results[utmp_file] = detections
-
-    # Store results if monitoring mode is active
-    if MONITORING_MODE:
-        try:
-            temp_results = {}  # type: Dict[str, Dict[str, List[UtmpDetection]]]
-            for utmp_file, temp_detections in new_results.items():
-                temp_results[utmp_file] = {}
-                for k, v in temp_detections.items():
-                    temp_results[utmp_file][k.line] = list(map(lambda x: x.name, v))
-
-            store_state(STATE_DIR, {"detections": temp_results})
-
-        except Exception as e:
-            output_error(__file__, str(e))
+    pass
 
 
 if __name__ == '__main__':

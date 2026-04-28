@@ -15,14 +15,7 @@ class SystemModuleState(Enum):
 
     @staticmethod
     def from_str(value: str):
-        value = value.lower()
-        if value == "live":
-            return SystemModuleState.LIVE
-        elif value == "loading":
-            return SystemModuleState.LOADING
-        elif value == "unloading":
-            return SystemModuleState.UNLOADING
-        return SystemModuleState.INVALID
+        pass
 
 
 class SystemModuleTaintFlag(Enum):
@@ -71,44 +64,7 @@ class SystemModuleTaintFlag(Enum):
 
     @staticmethod
     def from_str(value: str):
-        value = value.upper()
-        if value == "P":
-            return SystemModuleTaintFlag.PROPRIETARY_MODULE
-        elif value == "F":
-            return SystemModuleTaintFlag.FORCED_MODULE
-        elif value == "S":
-            return SystemModuleTaintFlag.CPU_OUT_OF_SPEC
-        elif value == "R":
-            return SystemModuleTaintFlag.FORCED_RMMOD
-        elif value == "M":
-            return SystemModuleTaintFlag.MACHINE_CHECK
-        elif value == "B":
-            return SystemModuleTaintFlag.BAD_PAGE
-        elif value == "U":
-            return SystemModuleTaintFlag.USER
-        elif value == "D":
-            return SystemModuleTaintFlag.DIE
-        elif value == "A":
-            return SystemModuleTaintFlag.OVERRIDDEN_ACPI_TABLE
-        elif value == "W":
-            return SystemModuleTaintFlag.WARN
-        elif value == "C":
-            return SystemModuleTaintFlag.CRAP
-        elif value == "I":
-            return SystemModuleTaintFlag.FIRMWARE_WORKAROUND
-        elif value == "O":
-            return SystemModuleTaintFlag.OOT_MODULE
-        elif value == "E":
-            return SystemModuleTaintFlag.UNSIGNED_MODULE
-        elif value == "L":
-            return SystemModuleTaintFlag.SOFTLOCKUP
-        elif value == "K":
-            return SystemModuleTaintFlag.LIVEPATCH
-        elif value == "X":
-            return SystemModuleTaintFlag.AUX
-        elif value == "T":
-            return SystemModuleTaintFlag.RANDSTRUCT
-        return SystemModuleTaintFlag.INVALID
+        pass
 
 
 class SystemModule:
@@ -139,51 +95,20 @@ class SystemModule:
         self._taint_flags = taint_flags
 
     def __eq__(self, other):
-        return (hasattr(other, "name")
-                and self.name == other.name
-                and hasattr(other, "size")
-                and self.size == other.size
-                and hasattr(other, "reference_count")
-                and self.reference_count == other.reference_count
-                and hasattr(other, "state")
-                and self.state.value == other.state.value
-                and hasattr(other, "dependencies")
-                and self.dependencies == other.dependencies
-                and hasattr(other, "taint_flags")
-                and set(map(lambda x: x.value, self.taint_flags)) == set(map(lambda x: x.value, other.taint_flags)))
+        pass
 
     def __hash__(self):
-        return hash((self.name,
-                     self.size,
-                     self.reference_count,
-                     self.state.value,
-                     ",".join(self.dependencies),
-                     sum(map(lambda x: x.value, self.taint_flags))))
+        pass
 
     def __str__(self):
-        return "%s:%d:%d:%s:%s:%s" % (self._name,
-                                     self._size,
-                                     self._reference_count,
-                                     self._state.name,
-                                     self._dependencies,
-                                     self._taint_flags)
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"name": self.name,
-                "size": self.size,
-                "reference_count": self.reference_count,
-                "state": self.state.name,
-                "dependencies": list(self.dependencies),
-                "taint_flags": list(map(lambda x: x.name, self.taint_flags))}
+        pass
 
     @staticmethod
     def from_dict(module_dict: Dict[str, Any]):
-        return SystemModule(module_dict["name"],
-                            module_dict["size"],
-                            module_dict["reference_count"],
-                            cast(SystemModuleState, SystemModuleState[module_dict["state"]]),
-                            module_dict["dependencies"],
-                            cast(Set[SystemModuleTaintFlag], set(map(lambda x: SystemModuleTaintFlag[x], module_dict["taint_flags"]))))
+        pass
 
     @staticmethod
     def from_proc_modules_line(proc_line: str):
@@ -193,70 +118,31 @@ class SystemModule:
         @param proc_line: line from /proc/modules to parse
         @return: module object parsed from argument line
         """
-
-        """
-        Examples from Ubuntu 22.04:
-        mei_pxp 16384 0 - Live 0x0000000000000000
-        irqbypass 12288 1 kvm, Live 0x0000000000000000
-        nvidia 56823808 2 nvidia_uvm,nvidia_modeset, Live 0x0000000000000000 (PO)
-        vboxnetadp 28672 0 - Live 0x0000000000000000 (OE)
-        vboxdrv 696320 2 vboxnetadp,vboxnetflt, Live 0x0000000000000000 (OE)
-        rpcsec_gss_krb5 36864 0 - Live 0xffffffffc1611000
-        ipv6 450560 32 [permanent], Live 0x7f000000
-        """
-        proc_line = proc_line.strip()
-
-        match = re.match(r'^(\w+) (\d+) (\d+) ((\w|,|-|\[permanent\])*) (\w+) 0x[0-9a-fA-f]+( \(([A-Z]+)\))?', proc_line)
-        if not match:
-            raise ValueError("Illegal line: %s" % proc_line)
-
-        name = match.group(1)
-        size = int(match.group(2), 10)
-        reference_count = int(match.group(3), 10)
-        state = SystemModuleState.from_str(match.group(6))
-
-        dependencies = set([])
-        dependencies_str = match.group(4)
-        if dependencies_str != "-":
-            for dependency_str in filter(lambda x: x != "", dependencies_str.split(",")):
-                dependencies.add(dependency_str)
-
-        taint_flags = set([])
-        taint_flags_str = match.group(8)
-        if taint_flags_str:
-            for flag in taint_flags_str.strip():
-                taint_flags.add(SystemModuleTaintFlag.from_str(flag))
-
-        return SystemModule(name,
-                            size,
-                            reference_count,
-                            state,
-                            dependencies,
-                            taint_flags)
+        pass
 
     @property
     def name(self) -> str:
-        return self._name
+        pass
 
     @property
     def size(self) -> int:
-        return self._size
+        pass
 
     @property
     def reference_count(self) -> int:
-        return self._reference_count
+        pass
 
     @property
     def state(self) -> SystemModuleState:
-        return self._state
+        pass
 
     @property
     def dependencies(self) -> Set[str]:
-        return set(self._dependencies)
+        pass
 
     @property
     def taint_flags(self) -> Set[SystemModuleTaintFlag]:
-        return set(self._taint_flags)
+        pass
 
 
 def get_system_modules(modules_file: str = "/proc/modules") -> List[SystemModule]:
@@ -264,15 +150,4 @@ def get_system_modules(modules_file: str = "/proc/modules") -> List[SystemModule
     Gets the modules loaded into the kernel from /proc/modules
     :return:
     """
-    module_list = []
-    try:
-        with open(modules_file, 'rt') as fp:
-            for line in fp:
-                if line.strip() == "":
-                    continue
-                module_list.append(SystemModule.from_proc_modules_line(line.strip()))
-
-    except Exception as e:
-        raise SystemModuleException(str(e))
-
-    return module_list
+    pass

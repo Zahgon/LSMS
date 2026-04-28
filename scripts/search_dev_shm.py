@@ -44,66 +44,7 @@ except:
 def search_suspicious_files():
 
     # Decide where to output results.
-    print_output = False
-    if ALERTR_FIFO is None and FROM_ADDR is None and TO_ADDR is None:
-        print_output = True
-
-    if not ACTIVATED:
-        if print_output:
-            print("Module deactivated.")
-        return
-
-    last_suspicious_files = []
-    if MONITORING_MODE:
-        try:
-            stored_data = load_state(STATE_DIR)
-            if "suspicious_files" in stored_data.keys():
-                last_suspicious_files = stored_data["suspicious_files"]
-
-        except Exception as e:
-            output_error(__file__, str(e))
-            return
-
-    # Get all suspicious ELF files.
-    fd = os.popen("find /dev/shm -type f -exec file -p '{}' \\; | grep ELF")
-    elf_raw = fd.read().strip()
-    fd.close()
-
-    # Get all suspicious script files.
-    fd = os.popen("find /dev/shm -type f -exec file -p '{}' \\; | grep script")
-    script_raw = fd.read().strip()
-    fd.close()
-
-    current_suspicious_files = []
-    if elf_raw.strip():
-        current_suspicious_files.extend(elf_raw.strip().split("\n"))
-    if script_raw.strip():
-        current_suspicious_files.extend(script_raw.strip().split("\n"))
-
-    # Extract new findings
-    new_suspicious_files = []
-    for current_suspicious_file in current_suspicious_files:
-        if current_suspicious_file not in last_suspicious_files:
-            new_suspicious_files.append(current_suspicious_file)
-
-    # Remove stored findings that do no longer exist
-    for last_suspicious_file in list(last_suspicious_files):
-        if last_suspicious_file not in current_suspicious_files:
-            last_suspicious_files.remove(last_suspicious_file)
-
-    if new_suspicious_files:
-        message = "File(s) in /dev/shm suspicious:\n\n"
-        message += "\n".join(new_suspicious_files)
-
-        output_finding(__file__, message)
-
-    if MONITORING_MODE:
-        try:
-            last_suspicious_files.extend(new_suspicious_files)
-            store_state(STATE_DIR, {"suspicious_files": last_suspicious_files})
-
-        except Exception as e:
-            output_error(__file__, str(e))
+    pass
 
 if __name__ == '__main__':
     is_init_run = False

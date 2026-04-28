@@ -44,77 +44,13 @@ except:
 
 
 def _get_suspicious_modules() -> List[SystemModule]:
-    suspicious_modules = []
-    modules = get_system_modules()
-
-    for module in modules:
-
-        if module.name in MODULES_WHITELIST:
-            continue
-
-        # Suspicious modules are out-of-tree (not part of the Linux kernel tree) and are unsigned
-        if (SystemModuleTaintFlag.OOT_MODULE in module.taint_flags
-            and SystemModuleTaintFlag.UNSIGNED_MODULE in module.taint_flags):
-
-            suspicious_modules.append(module)
-
-    return suspicious_modules
+    pass
 
 
 def search_tainted_modules():
 
     # Decide where to output results.
-    print_output = False
-    if ALERTR_FIFO is None and FROM_ADDR is None and TO_ADDR is None:
-        print_output = True
-
-    if not ACTIVATED:
-        if print_output:
-            print("Module deactivated.")
-        return
-
-    last_suspicious_modules = []
-    if MONITORING_MODE:
-        try:
-            stored_data = load_state(STATE_DIR)
-            if "suspicious_modules" in stored_data.keys():
-                last_suspicious_modules = list(map(lambda x: SystemModule.from_dict(x), stored_data["suspicious_modules"]))
-
-        except Exception as e:
-            output_error(__file__, str(e))
-            return
-
-    current_suspicious_modules = _get_suspicious_modules()
-
-    # Extract new findings
-    new_suspicious_modules = []
-    for current_suspicious_module in current_suspicious_modules:
-        if current_suspicious_module not in last_suspicious_modules:
-            new_suspicious_modules.append(current_suspicious_module)
-
-    # Remove stored findings that do no longer exist
-    for last_suspicious_module in list(last_suspicious_modules):
-        if last_suspicious_module not in current_suspicious_modules:
-            last_suspicious_modules.remove(last_suspicious_module)
-
-    if new_suspicious_modules:
-        message = "%d suspicious loaded module(s) found:\n\n" % len(new_suspicious_modules)
-        for suspicious_module in new_suspicious_modules:
-
-            message += "%s - State: %s; Dependencies: %s; Taint Flags: %s\n" % (suspicious_module.name,
-                                                                              suspicious_module.state.name,
-                                                                              ",".join(suspicious_module.dependencies),
-                                                                              ",".join(map(lambda x: x.name, suspicious_module.taint_flags)))
-
-        output_finding(__file__, message)
-
-    if MONITORING_MODE:
-        try:
-            last_suspicious_modules.extend(new_suspicious_modules)
-            store_state(STATE_DIR, {"suspicious_modules": list(map(lambda x: x.to_dict(), last_suspicious_modules))})
-
-        except Exception as e:
-            output_error(__file__, str(e))
+    pass
 
 
 if __name__ == '__main__':
